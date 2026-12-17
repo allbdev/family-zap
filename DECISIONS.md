@@ -12,6 +12,8 @@ Product and technical decisions, with the reason for each. Add an entry when you
 | D6 | 2026-12-17 | pnpm; ESLint 9 with `eslint-config-expo`; `pnpm verify` as the pre-push gate    | ✅ Accepted |
 | D7 | 2026-12-17 | Web export is `static`                                                          | ✅ Accepted |
 | D8 | 2026-12-17 | Commit and push straight to `main`                                              | ✅ Accepted |
+| D9 | 2026-12-17 | Triage in two modes: three task-helper calls, or one structured call            | ✅ Accepted |
+| D10 | 2026-12-17 | Recipes saved as JSON files in the app's documents folder, through an approved tool | ✅ Accepted |
 
 ## D1: 100% local
 
@@ -57,3 +59,20 @@ served from any static host and keeps D1 true on the web too.
 A one-person MVP for trying out an API, like `market-ops-console`. Feature branches and pull
 requests would add ceremony with no reviewer to read them. On a project with a team, `main` would be
 protected. The pre-push hook (`pnpm verify`) is the safety net.
+
+## D9: Two triage modes
+
+The app exists to test expo-ai, so it offers both ways of getting the same answer: "Passo a passo"
+(`categorizeAsync`, `summarizeAsync` with streaming, and a small structured call for the reply) and
+"Uma chamada" (one `generateAsync` with a schema). Every result shows the output format (`constrained`
+or `validated`) and the time per call, so the modes can be compared on real devices. Category ids
+are explained to the model in the instructions (`CATEGORY_GUIDE`) because small on-device models
+choose better when every label is described.
+
+## D10: Recipes as local JSON files
+
+The `saveRecipe` tool writes one JSON file per recipe to `<documents>/recipes/` with
+`expo-file-system`. No database: a handful of recipes doesn't need one, and files are easy to inspect.
+The tool runs only after the user approves the exact recipe in `beforeTool`, and
+`maximumToolCalls: 1` keeps a retrying model from saving duplicates. `expo-clipboard` was added to
+copy the suggested reply.

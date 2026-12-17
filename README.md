@@ -6,8 +6,9 @@ one line and suggests a reply. It runs **entirely on the device** with
 [expo-ai](https://docs.expo.dev/versions/v59.0.0/sdk/ai.md): Apple Foundation Models on iOS,
 Gemini Nano on Android, the Chrome Prompt API on the web. The message never leaves the phone.
 
-It is a test bed for expo-ai's capabilities. Status: setup done; the app shows whether the
-on-device model is available. Next steps: [docs/roadmap.md](./docs/roadmap.md).
+It is a test bed for expo-ai's capabilities. Status: message triage (two modes), suggested
+replies and the approved "save recipe" tool are built; not yet tried on a real device. Details and
+next steps: [docs/roadmap.md](./docs/roadmap.md).
 
 ## Stack
 
@@ -34,6 +35,16 @@ pnpm start        # dev server only, once a dev build is installed
 
 Simulators and emulators build and launch, but usually report the model as unavailable. Test
 generation on a real device.
+
+### Install an APK on an Android phone
+
+```bash
+npx expo prebuild -p android              # generates android/ (gitignored)
+cd android && ./gradlew assembleRelease   # → android/app/build/outputs/apk/release/app-release.apk
+adb install -r app/build/outputs/apk/release/app-release.apk   # or copy the file to the phone
+```
+
+The release APK is signed with the debug key: fine for your own phone, not for the Play Store.
 
 ## Checks
 
