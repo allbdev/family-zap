@@ -51,9 +51,37 @@ const CONTEXT = `You help someone read messages from their Brazilian family What
 Messages are in Brazilian Portuguese. Always write in Brazilian Portuguese.`;
 
 const REPLY_GUIDE = `A reply is needed when someone asks a question, shares personal news, or would
-feel ignored without one (a grandchild photo, an important notice). Chains, generic good mornings
-and suspicious forwards don't need one. A reply is short, warm and natural, like "Amém 🙏",
-"Que lindo! ❤️" or "Pode deixar, estarei lá". Never forward or endorse a chain or a fake.`;
+feel ignored without one (a grandchild photo, an important notice). Chains and generic good
+mornings don't need one. A reply is short, warm and natural, like "Amém 🙏", "Que lindo! ❤️" or
+"Pode deixar, estarei lá". Never forward or endorse a chain or a fake.
+
+A possible fake or scam (sera-fake) ALWAYS needs a reply: a short, kind but clear warning to the
+family that it looks like a scam and nobody should click links, share personal data or send money,
+like "Gente, cuidado: isso é golpe! Não cliquem no link nem passem seus dados 🙏".`;
+
+/** Summaries of a possible fake must report the claim, never repeat it as fact. */
+const SUMMARY_GUIDE = `Summarize in one sentence. Report what the message claims ("A mensagem diz
+que..."), never state its claims as facts.`;
+
+/**
+ * Used when the model classifies a message as a possible fake but gives no warning. A warning
+ * is the most useful reply the app can suggest, so it doesn't depend on the model choosing one.
+ */
+const FAKE_WARNING_REPLY =
+  'Gente, cuidado: isso parece golpe! Não cliquem no link nem passem seus dados 🙏';
+
+/** Applies the reply rules that must not depend on the model: a possible fake always gets a warning. */
+function finalReply(
+  category: MessageCategory,
+  needsReply: boolean,
+  reply: string
+): { needsReply: boolean; reply: string } {
+  const trimmed = reply.trim();
+  if (category === 'sera-fake') {
+    return { needsReply: true, reply: trimmed.length > 0 ? trimmed : FAKE_WARNING_REPLY };
+  }
+  return { needsReply, reply: needsReply ? trimmed : '' };
+}
 
 const verdictSchema = schema.object({
   category: schema.enum(MESSAGE_CATEGORIES, { description: 'The category id.' }),
@@ -90,7 +118,7 @@ async function runSingleCall(message: string, options: TriageOptions): Promise<P
   options.onStage('thinking');
   const timed = await measure(() =>
     generateAsync(message, {
-      instructions: `${CONTEXT}\n\n${CATEGORY_GUIDE}\n\n${REPLY_GUIDE}`,
+      instructions: `${CONTEXT}\n\n${CATEGORY_GUIDE}\n\n${REPLY_GUIDE}\n\nThe summary: ${SUMMARY_GUIDE}`,
       schema: verdictSchema,
       maximumRetries: 2,
       signal: options.signal,
@@ -101,8 +129,7 @@ async function runSingleCall(message: string, options: TriageOptions): Promise<P
   return {
     category: verdict.category,
     summary: verdict.summary.trim(),
-    needsReply: verdict.needsReply,
-    reply: verdict.needsReply ? verdict.reply.trim() : '',
+    ...finalReply(verdict.category, verdict.needsReply, verdict.reply),
     provider: timed.result.provider,
     model: timed.result.model,
     calls: [{ task: 'verdict', format: timed.result.format, elapsedMs: timed.elapsedMs }],
@@ -126,7 +153,7 @@ async function runStepByStep(message: string, options: TriageOptions): Promise<P
   const summary = await measure(() =>
     summarizeAsync(message, {
       length: 'short',
-      instructions: `${CONTEXT}\nSummarize in one sentence.`,
+      instructions: `${CONTEXT}\n${SUMMARY_GUIDE}`,
       onUpdate: ({ text }) => options.onSummaryPreview(text),
       signal,
       timeoutMs: CALL_TIMEOUT_MS,
@@ -150,8 +177,7 @@ async function runStepByStep(message: string, options: TriageOptions): Promise<P
   return {
     category: category.result.value,
     summary: summary.result.value.trim(),
-    needsReply: reply.result.value.needsReply,
-    reply: reply.result.value.needsReply ? reply.result.value.reply.trim() : '',
+    ...finalReply(category.result.value, reply.result.value.needsReply, reply.result.value.reply),
     provider: reply.result.provider,
     model: reply.result.model,
     calls: [
