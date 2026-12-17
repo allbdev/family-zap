@@ -41,6 +41,19 @@ export function useModelAvailability() {
     };
   }, []);
 
+  // While the system downloads the model, nothing pushes progress to us: poll so the card moves
+  // on to "available" by itself instead of showing "downloading" forever.
+  const isSystemDownloading = state.phase === 'done' && state.availability.status === 'downloading';
+  useEffect(() => {
+    if (!isSystemDownloading) return;
+    const timer = setInterval(() => {
+      void checkAvailability().then((next) =>
+        setState((current) => (current.phase === 'preparing' ? current : next))
+      );
+    }, DOWNLOAD_POLL_MS);
+    return () => clearInterval(timer);
+  }, [isSystemDownloading]);
+
   const refresh = useCallback(async () => {
     setState({ phase: 'checking' });
     setState(await checkAvailability());
@@ -62,6 +75,8 @@ export function useModelAvailability() {
 
   return { state, refresh, prepare };
 }
+
+const DOWNLOAD_POLL_MS = 5_000;
 
 /** Runs one availability check and folds a thrown error into the `failed` state. */
 async function checkAvailability(): Promise<ModelAvailabilityState> {

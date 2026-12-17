@@ -22,10 +22,12 @@ export type ModelStatusProps = {
 export function ModelStatus({ state, onRefresh, onPrepare }: ModelStatusProps) {
   const theme = useTheme();
   const isReady = state.phase === 'done' && state.availability.status === 'available';
+  // Apple manages its model in Settings; Android and web can be asked to download (or to report
+  // progress on a download the system already started).
+  const status = state.phase === 'done' ? state.availability.status : null;
   const canPrepare =
-    state.phase === 'done' &&
-    (state.availability.status === 'downloadable' || state.availability.status === 'not-ready') &&
-    Platform.OS !== 'ios';
+    Platform.OS !== 'ios' &&
+    (status === 'downloadable' || status === 'not-ready' || status === 'downloading');
 
   return (
     <ThemedView type="backgroundElement" style={styles.card}>
@@ -50,9 +52,22 @@ export function ModelStatus({ state, onRefresh, onPrepare }: ModelStatusProps) {
         </ThemedText>
       )}
 
+      {(status === 'downloading' || state.phase === 'preparing') && (
+        <ThemedText type="small" themeColor="textSecondary">
+          O Gemini Nano é baixado pelo próprio Android (AICore) e pode levar vários minutos. Deixe
+          o celular no Wi-Fi e o app aberto.
+        </ThemedText>
+      )}
+
       {!isReady && state.phase !== 'checking' && state.phase !== 'preparing' && (
         <View style={styles.actions}>
-          {canPrepare && <Button label="Baixar modelo" variant="primary" onPress={onPrepare} />}
+          {canPrepare && (
+            <Button
+              label={status === 'downloading' ? 'Acompanhar download' : 'Baixar modelo'}
+              variant="primary"
+              onPress={onPrepare}
+            />
+          )}
           <Button label="Verificar de novo" onPress={onRefresh} />
         </View>
       )}
