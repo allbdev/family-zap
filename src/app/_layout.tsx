@@ -27,6 +27,7 @@ export default function RootLayout() {
         />
         <Stack.Screen name="recipes/index" options={{ title: 'Receitas' }} />
         <Stack.Screen name="recipes/[id]" options={{ title: 'Receita' }} />
+        <Stack.Screen name="self-test" options={{ title: 'Autoteste' }} />
       </Stack>
     </ThemeProvider>
   );
