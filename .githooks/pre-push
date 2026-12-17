@@ -1,0 +1,6 @@
+#!/bin/sh
+# Pre-push gate (AGENTS.md, "Checks"): nothing leaves this machine unless every check passes.
+# Installed by `pnpm install` (the `prepare` script points git at .githooks/).
+set -e
+echo "pre-push: running pnpm verify (types, lint, expo-ai config)"
+pnpm verify
