@@ -34,6 +34,8 @@ export async function runSelfTest(
   const record = (entry: SelfTestEntry) => {
     entries.push(entry);
     onEntry(entry);
+    // Logged too because a release build's data folder can't be read over adb; logcat can.
+    console.log(`[self-test] ${JSON.stringify({ ...entry, raw: undefined })}`);
     writeReport(entries);
   };
 
@@ -73,11 +75,15 @@ export async function runSelfTest(
     const startedAt = Date.now();
     try {
       let approvedDraft: unknown = null;
+      let recipePath = 'nenhum';
       const saved = await extractAndSaveRecipe(recipeSample.text, {
         signal,
         approve: async (draft) => {
           approvedDraft = draft;
           return true;
+        },
+        onPath: (path) => {
+          recipePath = path;
         },
       });
       // The self-test must not leave a recipe behind in the user's book.
@@ -87,8 +93,8 @@ export async function runSelfTest(
         task: 'save-recipe',
         ok: saved !== null,
         detail: saved
-          ? `salva e apagada: ${saved.title} (${saved.ingredients.length} ingredientes, ${saved.steps.length} passos)`
-          : 'o modelo não chamou a ferramenta',
+          ? `salva e apagada (via ${recipePath}): ${saved.title} (${saved.ingredients.length} ingredientes, ${saved.steps.length} passos)`
+          : 'nenhuma receita encontrada',
         elapsedMs: Date.now() - startedAt,
         raw: approvedDraft,
       });

@@ -45,6 +45,11 @@ when it finishes.
   when a schema has numeric bounds). This can fail after `maximumRetries` (default 1, max 3).
 - **Android runs in the foreground only.** Leaving the app rejects the task with
   `ERR_APP_BACKGROUND`, even while waiting for tool approval. The app decides whether to retry.
+- **Gemini Nano skips tools.** On a Galaxy S25 Ultra it answered in text instead of calling
+  `saveRecipe`, with no error. Don't rely on a tool call happening: have a fallback (D12).
+- **iOS simulator:** availability can say `available` while every call fails with
+  `ERR_GENERATION_FAILED` (`SensitiveContentAnalysisML error 15`) when the Mac's Apple
+  Intelligence assets are missing. Test generation on a device or a fully set-up Mac.
 - **Tools:** up to `maximumToolCalls` (default 4, max 16) per request. `beforeTool` returning
   `false` rejects the whole task with `ERR_TOOL_DENIED`. A failing handler ends the task, with no
   retry. Tool names: 1–64 letters, digits or underscores.

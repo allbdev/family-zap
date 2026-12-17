@@ -9,10 +9,10 @@ write down which one.
 - [x] `expo-ai`, `expo-dev-client`, `expo-build-properties` (`minSdk` 26)
 - [x] Home screen showing model availability and provider
 - [ ] Dev build running on an iPhone with Apple Intelligence
-- [ ] Dev build running on an Android phone with Gemini Nano
+- [x] Release build running on an Android phone with Gemini Nano (Galaxy S25 Ultra, 2026-12-17)
 - [ ] Web build in desktop Chrome with the Prompt API
 
-## 1. Triage a pasted message (built, untested on device)
+## 1. Triage a pasted message (verified on Android)
 
 Paste text → one result card.
 
@@ -23,20 +23,23 @@ Paste text → one result card.
 - [x] Every availability state and error code from [expo-ai.md](./expo-ai.md) has a UI
 - [x] "Download model" button (`prepareAsync`) on Android and web
 
-## 2. Structured verdict (built, untested on device)
+## 2. Structured verdict (verified on Android)
 
 - [x] One `generateAsync` with a schema: `{ category, summary, needsReply, reply }`, offered as
       the "Uma chamada" mode next to "Passo a passo" (D9). Each result shows format and time per call
-- [ ] Compare the two modes on a real device and record the result in `DECISIONS.md`
+- [x] Compare the two modes on a real device and record the result in `DECISIONS.md` (D11)
 - [x] Streaming preview with `onUpdate` (the summary, in step-by-step mode)
 - [x] Copy the suggested reply ("Amém 🙏", "Que lindo!") to the clipboard
 
-## 3. Tools with approval (built, untested on device)
+## 3. Tools with approval (verified on Android, through the fallback)
 
 - [x] `saveRecipe` tool: writes the recipe to a local file (`expo-file-system`), only after
       `beforeTool` shows an approval sheet
 - [x] Saved recipes list and detail, read from local files, with delete
 - [x] Approval sheet closes when the task aborts (cancel, or `ERR_APP_BACKGROUND` on Android)
+- [x] Fallback when the model skips the tool: structured extraction, same approval (D12)
+- [x] Self-test screen (`familyzap://self-test`): every sample in both modes plus the recipe flow;
+      logs each step to logcat as `[self-test]` and writes `<documents>/self-test-report.json`
 
 ## 4. Images (stretch)
 

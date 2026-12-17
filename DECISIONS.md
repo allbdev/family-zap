@@ -76,3 +76,18 @@ The `saveRecipe` tool writes one JSON file per recipe to `<documents>/recipes/` 
 The tool runs only after the user approves the exact recipe in `beforeTool`, and
 `maximumToolCalls: 1` keeps a retrying model from saving duplicates. `expo-clipboard` was added to
 copy the suggested reply.
+
+## D11: Both triage modes stay; single-call is the faster one
+
+First device run (Gemini Nano, Galaxy S25 Ultra, 2026-12-17, the six invented samples): both modes
+picked the right category for all six. "Uma chamada" took about 1.4–2.3 s; "Passo a passo" about
+2.7–4 s and gave longer summaries, which sometimes restate a fake claim as fact (the "Fake?"
+sample). Both stay, because comparing them is the point of the app; "Passo a passo" remains the
+default for now.
+
+## D12: Recipe fallback when the model skips the tool
+
+Gemini Nano returned text without calling `saveRecipe`. When no tool call happens, the recipe is
+extracted with one structured `generateAsync` (`{ hasRecipe, recipe }`), shown in the same approval
+sheet, and saved only if the user approves; declining raises `ERR_TOOL_DENIED` as the tool path
+does. The self-test reports which path produced the recipe (`via tool` or `via schema`).
