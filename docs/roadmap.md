@@ -25,7 +25,7 @@ Paste text → one result card.
 
 ## 2. Structured verdict (verified on Android)
 
-- [x] One `generateAsync` with a schema: `{ category, summary, needsReply, reply }`, offered as
+- [x] One `generateAsync` with a schema: `{ category, summary, reply }`, offered as
       the "Uma chamada" mode next to "Passo a passo" (D9). Each result shows format and time per call
 - [x] Compare the two modes on a real device and record the result in `DECISIONS.md` (D11)
 - [x] Streaming preview with `onUpdate` (the summary, in step-by-step mode)

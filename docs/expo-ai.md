@@ -25,7 +25,7 @@ its AICore setup, not the Android version: always check at runtime.
 | `prepareAsync({ allowDownload, onProgress, signal })` | "Download model" button (Android, web). Apple manages it in Settings |
 | `categorizeAsync(text, { categories })`               | Message type: good morning, chain, fake?, recipe, warning, grandchild photo |
 | `summarizeAsync(text, { length })`                    | One-line summary (`short`, `medium`, `long`; default `medium`) |
-| `generateAsync(prompt, { schema })`                   | `{ type, summary, needsReply, reply }`                     |
+| `generateAsync(prompt, { schema })`                   | `{ category, summary, reply }`                       |
 | `generateAsync(prompt, { onUpdate })`                 | Streaming; each update is the **full** text so far         |
 | `generateAsync(prompt, { tools, beforeTool })`        | "Save recipe" tool, run only after the user approves       |
 | `createSessionAsync()`                                | Multi-turn session with history (one-shot calls have none) |

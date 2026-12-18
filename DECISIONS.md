@@ -91,3 +91,11 @@ Gemini Nano returned text without calling `saveRecipe`. When no tool call happen
 extracted with one structured `generateAsync` (`{ hasRecipe, recipe }`), shown in the same approval
 sheet, and saved only if the user approves; declining raises `ERR_TOOL_DENIED` as the tool path
 does. The self-test reports which path produced the recipe (`via tool` or `via schema`).
+
+## D13: Replies come only from the model, guided by rules, never by examples
+
+The app exists to test the model, so no reply is canned: no example phrases in the prompts (Gemini
+Nano copied an example scam warning into every reply), no fixed fallback text, and no "needs a
+reply?" decision. Every message gets a reply written by the model from guidelines (react to a
+concrete detail, match the tone, warn about scams, don't forward chains). This replaces the fixed
+scam warning added before it. If the model returns an empty reply, the card says so.

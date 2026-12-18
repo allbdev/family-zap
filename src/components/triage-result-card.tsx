@@ -45,11 +45,10 @@ export function TriageResultCard({ result }: { result: TriageResult }) {
 
       <View style={styles.section}>
         <ThemedText type="smallBold" themeColor="textSecondary">
-          Precisa responder?
+          Sugestão de resposta
         </ThemedText>
-        {result.needsReply && result.reply ? (
+        {result.reply ? (
           <>
-            <ThemedText>Sim. Sugestão:</ThemedText>
             <ThemedView type="backgroundSelected" style={styles.reply}>
               <ThemedText>{result.reply}</ThemedText>
             </ThemedView>
@@ -62,7 +61,7 @@ export function TriageResultCard({ result }: { result: TriageResult }) {
             </View>
           </>
         ) : (
-          <ThemedText>Não precisa. Pode só ler (ou reagir com um ❤️).</ThemedText>
+          <ThemedText>O modelo não devolveu uma resposta.</ThemedText>
         )}
       </View>
 

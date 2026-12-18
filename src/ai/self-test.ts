@@ -12,6 +12,16 @@ import { SAMPLE_MESSAGES } from '@/ai/sample-messages';
 import { extractAndSaveRecipe } from '@/ai/save-recipe-tool';
 import { triageMessage, type TriageMode } from '@/ai/triage';
 
+/**
+ * Extra invented messages, only for the self-test: short and off-category inputs that show
+ * whether replies really follow the message instead of repeating one pattern.
+ */
+const EXTRA_TEST_MESSAGES: { label: string; text: string }[] = [
+  { label: 'ok', text: 'ok' },
+  { label: 'pergunta', text: 'Alguém sabe se a farmácia da praça abre no domingo?' },
+  { label: 'piada', text: 'kkkkkkk o tio Zé dormiu no sofá de novo e o gato deitou em cima dele' },
+];
+
 export type SelfTestEntry = {
   sample: string;
   task: TriageMode | 'save-recipe';
@@ -39,7 +49,7 @@ export async function runSelfTest(
     writeReport(entries);
   };
 
-  for (const sample of SAMPLE_MESSAGES) {
+  for (const sample of [...SAMPLE_MESSAGES, ...EXTRA_TEST_MESSAGES]) {
     for (const mode of ['step-by-step', 'single-call'] as const) {
       if (signal.aborted) return entries;
       const startedAt = Date.now();
@@ -54,7 +64,7 @@ export async function runSelfTest(
           sample: sample.label,
           task: mode,
           ok: true,
-          detail: `${result.category} · ${result.needsReply ? `responder: ${result.reply}` : 'sem resposta'} · ${result.summary}`,
+          detail: `${result.category} · resposta: ${result.reply || '(vazia)'} · ${result.summary}`,
           elapsedMs: Date.now() - startedAt,
           raw: result,
         });
